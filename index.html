@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Haven Energy — February Marketing Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0f14;
+    --surface: #13181f;
+    --surface2: #1a2030;
+    --border: #232d3f;
+    --border2: #2e3d55;
+    --text: #e8edf5;
+    --muted: #6b7d95;
+    --muted2: #4a5870;
+    --accent-blue: #3b82f6;
+    --accent-cyan: #06b6d4;
+    --accent-green: #10b981;
+    --accent-amber: #f59e0b;
+    --accent-rose: #f43f5e;
+    --sjce: #06b6d4;
+    --pce: #a78bfa;
+    --meta: #3b82f6;
+    --dm: #10b981;
+    --google: #f59e0b;
+    --organic: #6b7280;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 32px;
+  }
+
+  /* HEADER */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 36px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-left {}
+  .header-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .header-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+  .header-title span { color: var(--accent-cyan); }
+  .header-meta {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .header-badges { display: flex; gap: 10px; align-items: center; }
+  .badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 4px;
+    letter-spacing: 0.06em;
+    font-weight: 500;
+  }
+  .badge-sjce { background: rgba(6,182,212,0.12); color: var(--sjce); border: 1px solid rgba(6,182,212,0.25); }
+  .badge-pce  { background: rgba(167,139,250,0.12); color: var(--pce); border: 1px solid rgba(167,139,250,0.25); }
+
+  /* CAMPAIGN TABS */
+  .campaign-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 28px;
+  }
+  .tab {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    padding: 8px 20px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    background: transparent;
+    color: var(--muted);
+    transition: all 0.15s;
+  }
+  .tab.active-sjce     { background: rgba(6,182,212,0.1);   border-color: var(--sjce);        color: var(--sjce); }
+  .tab.active-pce      { background: rgba(167,139,250,0.1); border-color: var(--pce);         color: var(--pce); }
+  .tab.active-combined { background: rgba(59,130,246,0.1);  border-color: var(--accent-blue); color: var(--accent-blue); }
+  .tab.active-channel  { background: rgba(245,158,11,0.1);  border-color: var(--google);      color: var(--google); }
+  .tab.active-summary  { background: rgba(168,85,247,0.1);  border-color: #a855f7;            color: #a855f7; }
+  .tab:not([class*="active"]):hover { border-color: var(--border2); color: var(--text); }
+
+  /* CAMPAIGN PANEL */
+  .campaign-panel { display: none; }
+  .campaign-panel.active { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* SUMMARY ROW */
+  .summary-row {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 16px 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent-color, var(--accent-blue));
+  }
+  .kpi-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .kpi-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* MAIN GRID */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .section-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--text);
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+
+  /* CHANNEL TABLE */
+  .channel-table { width: 100%; }
+  .channel-row {
+    display: grid;
+    grid-template-columns: 110px 1fr 52px 52px 52px 70px;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .channel-row:last-child { border-bottom: none; }
+  .channel-row.header-row {
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border2);
+  }
+  .col-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: center;
+  }
+  .col-label:first-child { text-align: left; }
+  .channel-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .channel-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  /* bar */
+  .bar-wrap { position: relative; height: 6px; background: var(--surface2); border-radius: 3px; }
+  .bar-fill { height: 100%; border-radius: 3px; transition: width 0.6s cubic-bezier(0.4,0,0.2,1); }
+  .col-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text);
+    text-align: center;
+  }
+  .col-spend {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: right;
+  }
+  .spend-na { color: var(--muted2); font-style: italic; }
+
+  /* FUNNEL VIZ */
+  .funnel-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .funnel-stage {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 12px;
+    text-align: center;
+    position: relative;
+  }
+  .funnel-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .funnel-stage-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  .funnel-def {
+    font-size: 10px;
+    color: var(--muted2);
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+  .funnel-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: var(--muted2);
+    margin-top: 8px;
+  }
+  .conv-rate {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-top: 8px;
+    display: inline-block;
+  }
+
+  /* CPL cards */
+  .cpl-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .cpl-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 12px;
+  }
+  .cpl-channel {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+  .cpl-metric { margin-bottom: 6px; }
+  .cpl-metric-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .cpl-metric-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .cpl-metric-val.na { color: var(--muted2); font-size: 13px; }
+
+  /* BOTTOM COMBINED ROW */
+  .bottom-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  /* MINI BAR for funnel by channel */
+  .mini-channel-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .mini-channel-row:last-child { border-bottom: none; }
+  .mini-ch-name {
+    width: 90px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text);
+    flex-shrink: 0;
+  }
+  .mini-bars { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .mini-bar-row { display: flex; align-items: center; gap: 6px; }
+  .mini-bar-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
+    width: 28px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .mini-bar-track { flex: 1; height: 5px; background: var(--surface2); border-radius: 3px; }
+  .mini-bar-fill { height: 100%; border-radius: 3px; }
+  .mini-bar-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    width: 22px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* dividers */
+  .section-divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+  /* responsive */
+  @media (max-width: 1100px) {
+    .summary-row { grid-template-columns: repeat(3, 1fr); }
+    .main-grid, .bottom-row { grid-template-columns: 1fr; }
+  }
+  /* ── BY CHANNEL VIEW ─────────────────────────────────────── */
+  .channel-view-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .ch-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .ch-card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px; border-bottom: 1px solid var(--border);
+  }
+  .ch-card-title { display: flex; align-items: center; gap: 10px; }
+  .ch-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0;
+  }
+  .ch-name { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; color: var(--text); }
+  .ch-sub  { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; margin-top: 2px; }
+  .ch-spend-badge {
+    font-family: 'DM Mono', monospace; font-size: 11px; padding: 4px 10px;
+    border-radius: 4px; background: var(--surface2); color: var(--muted); border: 1px solid var(--border);
+  }
+  .eff-pill {
+    font-family: 'DM Mono', monospace; font-size: 9px; padding: 2px 8px;
+    border-radius: 3px; font-weight: 500;
+  }
+  .eff-best { background: rgba(16,185,129,0.15); color: #10b981; }
+  .eff-mid  { background: rgba(245,158,11,0.12);  color: #f59e0b; }
+  .eff-high { background: rgba(244,63,94,0.12);   color: #f43f5e; }
+  .eff-free { background: rgba(6,182,212,0.12);   color: var(--sjce); }
+
+  .ch-card-body { padding: 18px 20px; }
+  .ch-metrics-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .ch-metric {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 10px; text-align: center;
+  }
+  .ch-metric-val { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; line-height: 1; }
+  .ch-metric-label { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-top: 5px; }
+
+  .ch-cpl-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+  .ch-cpl-box { border-radius: 6px; padding: 10px; text-align: center; }
+  .ch-cpl-label { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+  .ch-cpl-val   { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; }
+
+  .ch-split-title { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .ch-split-row {
+    display: grid;
+    grid-template-columns: 58px 1fr 34px 34px 34px 52px 52px;
+    gap: 6px; align-items: center; padding: 7px 0;
+    border-bottom: 1px solid var(--border); font-size: 12px;
+  }
+  .ch-split-row:last-child { border-bottom: none; }
+  .ch-split-hdr { padding-bottom: 6px; border-bottom: 1px solid var(--border2) !important; }
+  .ch-hdr-lbl { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); text-align: center; letter-spacing: 0.06em; text-transform: uppercase; }
+  .ch-hdr-lbl:first-child { text-align: left; }
+  .ch-camp-badge { font-family: 'DM Mono', monospace; font-size: 10px; padding: 2px 7px; border-radius: 3px; display: inline-block; }
+  .badge-s { background: rgba(6,182,212,0.12); color: var(--sjce); }
+  .badge-p { background: rgba(167,139,250,0.12); color: var(--pce); }
+  .ch-num { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text); text-align: center; }
+  .ch-cpl-cell { font-family: 'DM Mono', monospace; font-size: 11px; text-align: right; }
+  .ch-bar-wrap { height: 5px; background: var(--surface2); border-radius: 3px; }
+  .ch-bar-fill { height: 100%; border-radius: 3px; }
+
+  .ch-kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+
+  @media (max-width: 1100px) {
+    .channel-view-grid { grid-template-columns: 1fr; }
+    .ch-kpi-row { grid-template-columns: repeat(2,1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="header-eyebrow">Haven Energy · Marketing Performance</div>
+    <div class="header-title">February <span>2025</span> Dashboard</div>
+    <div class="header-meta">SJCE &amp; PCE campaigns · Paid + Organic channels</div>
+  </div>
+  <div class="header-badges">
+    <div class="badge badge-sjce">SJCE</div>
+    <div class="badge badge-pce">PCE</div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="campaign-tabs">
+  <button class="tab active-combined" onclick="showTab('combined')">Combined Campaigns</button>
+  <button class="tab" onclick="showTab('sjce')">SJCE Campaign</button>
+  <button class="tab" onclick="showTab('pce')">PCE Campaign</button>
+  <button class="tab" onclick="showTab('summary')">Summary & Recommendations</button>
+</div>
+
+<!-- ═══════════════════════════════ SJCE PANEL ═══════════════════════════════ -->
+<div class="campaign-panel" id="panel-sjce">
+
+  <!-- KPI ROW -->
+  <div class="summary-row" style="grid-template-columns:repeat(7,1fr)">
+    <div class="kpi-card" style="--accent-color: var(--sjce)">
+      <div class="kpi-label">Total Spend</div>
+      <div class="kpi-value">$83,463</div>
+      <div class="kpi-sub">Meta + DM + Paid Search</div>
+    </div>
+    <div class="kpi-card" style="--accent-color: #10b981">
+      <div class="kpi-label">MQLs</div>
+      <div class="kpi-value">70</div>
+      <div class="kpi-sub">MQL + SQL + Opp + Customer + Customer</div>
+    </div>
+    <div class="kpi-card" style="--accent-color: #3b82f6">
+      <div class="kpi-label">SQLs</div>
+      <div class="kpi-value">47</div>
+      <div class="kpi-sub">SQL + Opp + Customer</div>
+    </div>
+    <div class="kpi-card" style="--accent-color: #f59e0b">
+      <div class="kpi-label">Opportunities</div>
+      <div class="kpi-value">6</div>
+      <div class="kpi-sub">Opp + Customer</div>
+    </div>
+    <div class="kpi-card" style="--accent-color: #f43f5e">
+      <div class="kpi-label">$/MQL</div>
+      <div class="kpi-value">$1,192</div>
+      <div class="kpi-sub">Blended across channels</div>
+    </div>
+    <div class="kpi-card" style="--accent-color: #a78bfa">
+      <div class="kpi-label">$/SQL</div>
+      <div class="kpi-value">$1,775</div>
+      <div class="kpi-sub">Blended across channels</div>
+    </div>
+    <div class="kpi-card" style="--accent-color: #f97316">
+      <div class="kpi-label">$/Opp</div>
+      <div class="kpi-value">$13,910</div>
+      <div class="kpi-sub">Blended across channels</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <!-- CHANNEL BREAKDOWN TABLE -->
+    <div class="section-card">
+      <div class="section-title">Channel Breakdown</div>
+      <div class="channel-table">
+        <div class="channel-row header-row">
+          <div class="col-label">Channel</div>
+          <div class="col-label" style="text-align:left; padding-left:4px">Volume</div>
+          <div class="col-label">MQL</div>
+          <div class="col-label">SQL</div>
+          <div class="col-label">Opp</div>
+          <div class="col-label">Spend</div>
+        </div>
+
+        <!-- Meta -->
+        <div class="channel-row">
+          <div class="channel-name"><span class="channel-dot" style="background:var(--meta)"></span>Meta</div>
+          <div class="bar-wrap"><div class="bar-fill" style="width:30%;background:var(--meta)"></div></div>
+          <div class="col-num">14</div>
+          <div class="col-num">8</div>
+          <div class="col-num">2</div>
+          <div class="col-spend">$12,928</div>
+        </div>
+
+        <!-- Direct Mail -->
+        <div class="channel-row">
+          <div class="channel-name"><span class="channel-dot" style="background:var(--dm)"></span>Direct Mail</div>
+          <div class="bar-wrap"><div class="bar-fill" style="width:96%;background:var(--dm)"></div></div>
+          <div class="col-num">45</div>
+          <div class="col-num">32</div>
+          <div class="col-num">4</div>
+          <div class="col-spend">$64,706</div>
+        </div>
+
+        <!-- Google Paid -->
+        <div class="channel-row">
+          <div class="channel-name"><span class="channel-dot" style="background:var(--google)"></span>Google Paid</div>
+          <div class="bar-wrap"><div class="bar-fill" style="width:19%;background:var(--google)"></div></div>
+          <div class="col-num">9</div>
+          <div class="col-num">5</div>
+          <div class="col-num">0</div>
+          <div class="col-spend">$5,829</div>
+        </div>
+
+        <!-- Organic -->
+        <div class="channel-row">
+          <div class="channel-name"><span class="channel-dot" style="background:var(--organic)"></span>Organic</div>
+          <div class="bar-wrap"><div class="bar-fill" style="width:4%;background:var(--organic)"></div></div>
+          <div class="col-num">2</div>
+          <div class="col-num">2</div>
+          <div class="col-num">0</div>
+          <div class="col-spend spend-na">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FUNNEL -->
+    <div class="section-card">
+      <div class="section-title">Conversion Funnel</div>
+      <div class="funnel-grid">
+        <div class="funnel-stage">
+          <div class="funnel-num" style="color:var(--accent-green)">70</div>
+          <div class="funnel-stage-label">MQLs</div>
+          <div class="funnel-def">MQL + SQL + Opp + Customer + Customer</div>
+        </div>
+        <div class="funnel-stage">
+          <div class="funnel-num" style="color:var(--accent-blue)">47</div>
+          <div class="funnel-stage-label">SQLs</div>
+          <div class="funnel-def">SQL + Opp + Customer</div>
+          <div class="funnel-arrow">
+            <span class="conv-rate" style="background:rgba(59,130,246,0.1);color:var(--accent-blue)">67% of MQLs</span>
+          </div>
+        </div>
+        <div class="funnel-stage">
+          <div class="funnel-num" style="color:var(--accent-amber)">6</div>
+          <div class="funnel-stage-label">Opps</div>
+          <div class="funnel-def">Opp + Customer</div>
+          <div class="funnel-arrow">
+            <span class="conv-rate" style="background:rgba(245,158,11,0.1);color:var(--accent-amber)">13% of SQLs</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-divider"></div>
+
+      <!-- CPL -->
+      <div class="section-title" style="margin-bottom:14px">Cost Per Lead by Channel</div>
+      <div class="cpl-grid">
+        <div class="cpl-card">
+          <div class="cpl-channel"><span class="channel-dot" style="background:var(--meta)"></span>Meta</div>
+          <div class="cpl-metric"><div class="cpl-metric-label">$/MQL</div><div class="cpl-metric-val">$924</div></div>
+          <div class="cpl-metric"><div class="cpl-metric-label">$/SQL</div><div class="cpl-metric-val">$1,616</div></div>
+          <div class="cpl-metric"><div class="cpl-metric-label">$/Opp</div><div class="cpl-metric-val">$6,464</div></div>
+        </div>
+        <div class="cpl-card">
+          <div class="cpl-channel"><span class="channel-dot" style="background:var(--dm)"></span>Direct Mail</div>
+          <div class="cpl-metric"><div class="cpl-metric-label">$/MQL</div><div class="cpl-metric-val">$1,438</div></div>
+          <div class="cpl-metric"><div class="cpl-metric-label">$/SQL</div><div class="cpl-metric-val">$2,022</div></div>
+          <div class="cpl-metric"><div class="cpl-metric-label">$/Opp</div><div class="cpl-metric-val">$16,176</div></div>
+        </div>
+        <div class="cpl-card">
+          <div class="cpl-channel"><span class="channel-dot" style="background:var(--google)"></span>Google</div>
+          <div class="cpl-metric"><div class="cpl-metric-label">$/MQL</div><div class="cpl-metric-val">$648</div></div>
+          <div class="cpl-metric"><div class="cpl-metric-label">$/SQL</div><div class="cpl-metric-val">$1,166</div></div>
+          <div class="cpl-metric"><div class="cpl-metric-label">$/Opp</div><div class="cpl-metric-val" style="color:var(--muted2)">—</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ PCE PANEL ═══════════════════════════════ -->
+  <div class="summary-row" style="grid-template-columns:repeat(7,1fr)">
+    <div class="kpi-card" style="--accent-color: var(--pce)">
+      <div class="kpi-label">Total Spend</div>
+      <div class="kpi-value">$24,155</div>
+      <div class="kpi-sub">Meta + DM + Paid Search</div>
+    </div>
+    <div class="kpi-card" style="--accent-color: #10b981">
+      <div class="kpi-label">MQLs</div>
+      <div class="kpi-value">161</div>
+      <div class="kpi-sub">MQL + SQL + Opp + Customer + Customer</div>
+    </div>
+    <div class="kpi-card" style="--accent-color: #3b82f6">
+      <div class="kpi-label">SQLs</div>
+      <div class="kpi-value">66</div>
+      <div class="kpi-sub">SQL + Opp + Customer</div>
+    </div>
+    <div class="kpi-card" style="--accent-color: #f59e0b">
+      <div class="kpi-label">Opportunities</div>
+      <div class="kpi-value">5</div>
+      <div class="kpi-sub">Opp + Customer</div>
+    </div>
+    <div class="kpi-card" style="--accent-color: #f43f5e">
+      <div class="kpi-label">$/MQL</div>
+      <div class="kpi-value">$150</div>
+      <div class="kpi-sub">Blended across channels</div>
+    </div>
+    <div class="kpi-card" style="--accent-color: #a78bfa">
+      <div class="kpi-label">$/SQL</div>
+      <div class="kpi-value">$366</div>
+      <div class="kpi-sub">Blended across channels</div>
+    </div>
+    <div class="kpi-card" style="--accent-color: #f97316">
+      <div class="kpi-label">$/Opp</div>
+      <div class="kpi-value">$4,831</div>
+      <div class="kpi-sub">Blended across channels</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="section-card">
+      <div class="section-title">Channel Breakdown</div>
+      <div class="channel-table">
+        <div class="channel-row header-row">
+          <div class="col-label">Channel</div>
+          <div class="col-label" style="text-align:left; padding-left:4px">Volume</div>
+          <div class="col-label">MQL</div>
+          <div class="col-label">SQL</div>
+          <div class="col-label">Opp</div>
+          <div class="col-label">Spend</div>
+        </div>
+        <div class="channel-row">
+          <div class="channel-name"><span class="channel-dot" style="background:var(--meta)"></span>Meta</div>
+          <div class="bar-wrap"><div class="bar-fill" style="width:100%;background:var(--meta)"></div></div>
+          <div class="col-num">116</div>
+          <div class="col-num">41</div>
+          <div class="col-num">4</div>
+          <div class="col-spend">$9,559</div>
+        </div>
+        <div class="channel-row">
+          <div class="channel-name"><span class="channel-dot" style="background:var(--dm)"></span>Direct Mail</div>
+          <div class="bar-wrap"><div class="bar-fill" style="width:25%;background:var(--dm)"></div></div>
+          <div class="col-num">29</div>
+          <div class="col-num">18</div>
+          <div class="col-num">1</div>
+          <div class="col-spend">$11,717</div>
+        </div>
+        <div class="channel-row">
+          <div class="channel-name"><span class="channel-dot" style="background:var(--google)"></span>Google Paid</div>
+          <div class="bar-wrap"><div class="bar-fill" style="width:11%;background:var(--google)"></div></div>
+          <div class="col-num">13</div>
+          <div class="col-num">5</div>
+          <div class="col-num">0</div>
+          <div class="col-spend">$2,879</div>
+        </div>
+        <div class="channel-row">
+          <div class="channel-name"><span class="channel-dot" style="background:var(--organic)"></span>Organic</div>
+          <div class="bar-wrap"><div class="bar-fill" style="width:3%;background:var(--organic)"></div></div>
+          <div class="col-num">3</div>
+          <div class="col-num">2</div>
+          <div class="col-num">0</div>
+          <div class="col-spend spend-na">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-title">Conversion Funnel</div>
+      <div class="funnel-grid">
+        <div class="funnel-stage">
+          <div class="funnel-num" style="color:var(--accent-green)">161</div>
+          <div class="funnel-stage-label">MQLs</div>
+          <div class="funnel-def">MQL + SQL + Opp + Customer + Customer</div>
+        </div>
+        <div class="funnel-stage">
+          <div class="funnel-num" style="color:var(--accent-blue)">66</div>
+          <div class="funnel-stage-label">SQLs</div>
+          <div class="funnel-def">SQL + Opp + Customer</div>
+          <div class="funnel-arrow">
+            <span class="conv-rate" style="background:rgba(59,130,246,0.1);color:var(--accent-blue)">41% of MQLs</span>
+          </div>
+        </div>
+        <div class="funnel-stage">
+          <div class="funnel-num" style="color:var(--accent-amber)">5</div>
+          <div class="funnel-stage-label">Opps</div>
+          <div class="funnel-def">Opp + Customer</div>
+          <div class="funnel-arrow">
+            <span class="conv-rate" style="background:rgba(245,158,11,0.1);color:var(--accent-amber)">8% of SQLs</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-divider"></div>
+
+      <div class="section-title" style="margin-bottom:14px">Cost Per Lead by Channel</div>
+      <div class="cpl-grid">
+        <div class="cpl-card">
+          <div class="cpl-channel"><span class="channel-dot" style="background:var(--meta)"></span>Meta</div>
+          <div class="cpl-metric"><div class="cpl-metric-label">$/MQL</div><div class="cpl-metric-val">$82</div></div>
+          <div class="cpl-metric"><div class="cpl-metric-label">$/SQL</div><div class="cpl-metric-val">$233</div></div>
+          <div class="cpl-metric"><div class="cpl-metric-label">$/Opp</div><div class="cpl-metric-val">$2,390</div></div>
+        </div>
+        <div class="cpl-card">
+          <div class="cpl-channel"><span class="channel-dot" style="background:var(--dm)"></span>Direct Mail</div>
+          <div class="cpl-metric"><div class="cpl-metric-label">$/MQL</div><div class="cpl-metric-val">$404</div></div>
+          <div class="cpl-metric"><div class="cpl-metric-label">$/SQL</div><div class="cpl-metric-val">$651</div></div>
+          <div class="cpl-metric"><div class="cpl-metric-label">$/Opp</div><div class="cpl-metric-val">$11,717</div></div>
+        </div>
+        <div class="cpl-card">
+          <div class="cpl-channel"><span class="channel-dot" style="background:var(--google)"></span>Google</div>
+          <div class="cpl-metric"><div class="cpl-metric-label">$/MQL</div><div class="cpl-metric-val">$221</div></div>
+          <div class="cpl-metric"><div class="cpl-metric-label">$/SQL</div><div class="cpl-metric-val">$576</div></div>
+          <div class="cpl-metric"><div class="cpl-metric-label">$/Opp</div><div class="cpl-metric-val" style="color:var(--muted2)">—</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ COMBINED PANEL ═══════════════════════════════ -->
+<div class="campaign-panel active" id="panel-combined">
+  <div style="display:flex;flex-direction:column;gap:24px">
+
+  <!-- SHARED TABLE STYLES -->
+  <style>
+    .summary-table { width:100%; border-collapse:collapse; font-family:'DM Sans',sans-serif; }
+    .summary-table th, .summary-table td { padding: 9px 14px; text-align:right; font-size:13px; border:1px solid var(--border); }
+    .summary-table th { background:var(--surface2); font-family:'Syne',sans-serif; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--text); }
+    .summary-table td:first-child { text-align:left; color:var(--muted); font-size:12px; font-family:'DM Mono',monospace; letter-spacing:0.04em; }
+    .summary-table tr.section-header td { background:var(--surface); font-family:'Syne',sans-serif; font-weight:800; font-size:14px; color:var(--text); text-transform:uppercase; letter-spacing:0.06em; padding:12px 14px; border-left:3px solid var(--accent-c,#888); }
+    .summary-table tr.section-header.sjce td { --accent-c: var(--sjce); border-left-color:var(--sjce); }
+    .summary-table tr.section-header.pce  td { --accent-c: var(--pce);  border-left-color:var(--pce); }
+    .summary-table tr.divider td { height:18px; background:var(--bg); border:none; padding:0; }
+    .summary-table tr.sub-header th { background:var(--surface2); }
+    .summary-table td.val-num { font-family:'DM Mono',monospace; color:var(--text); }
+    .summary-table td.val-total { font-family:'DM Mono',monospace; font-weight:700; color:var(--text); background:rgba(255,255,255,0.03); }
+    .summary-table td.val-spend { font-family:'DM Mono',monospace; color:var(--muted); }
+    .summary-table td.val-pct  { font-family:'DM Mono',monospace; color:#06b6d4; }
+    .summary-table td.val-cpl  { font-family:'DM Mono',monospace; color:#f59e0b; }
+    .summary-table td.empty    { color:var(--muted2); }
+    .summary-table .col-label  { width:130px; }
+    .tbl-wrap { background:var(--surface); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+  </style>
+
+  <div class="tbl-wrap">
+    <table class="summary-table">
+      <colgroup>
+        <col class="col-label">
+        <col style="width:120px"><col style="width:120px"><col style="width:130px"><col style="width:120px"><col style="width:110px">
+      </colgroup>
+
+      <!-- ── SJCE ── -->
+      <tr class="section-header sjce">
+        <td colspan="6">SJCE</td>
+      </tr>
+      <tr class="sub-header">
+        <th></th>
+        <th>Meta</th>
+        <th>Direct Mail</th>
+        <th>Organic Search</th>
+        <th>Google Paid</th>
+        <th>Total</th>
+      </tr>
+      <tr>
+        <td>Spend</td>
+        <td class="val-spend">$12,928</td>
+        <td class="val-spend">$64,706</td>
+        <td class="val-spend">$0</td>
+        <td class="val-spend">$5,829</td>
+        <td class="val-total">$83,463</td>
+      </tr>
+      <tr>
+        <td>MQLs</td>
+        <td class="val-num">14</td>
+        <td class="val-num">45</td>
+        <td class="val-num">2</td>
+        <td class="val-num">9</td>
+        <td class="val-total">70</td>
+      </tr>
+      <tr>
+        <td>SQLs</td>
+        <td class="val-num">8</td>
+        <td class="val-num">32</td>
+        <td class="val-num">2</td>
+        <td class="val-num">5</td>
+        <td class="val-total">47</td>
+      </tr>
+      <tr>
+        <td>Opportunities</td>
+        <td class="val-num">2</td>
+        <td class="val-num">4</td>
+        <td class="val-num">0</td>
+        <td class="val-num">0</td>
+        <td class="val-total">6</td>
+      </tr>
+      <tr class="divider"><td colspan="6"></td></tr>
+      <tr>
+        <td>MQL → SQL %</td>
+        <td class="val-pct">57%</td>
+        <td class="val-pct">71%</td>
+        <td class="val-pct">100%</td>
+        <td class="val-pct">56%</td>
+        <td class="val-total" style="color:#06b6d4">67%</td>
+      </tr>
+      <tr>
+        <td>SQL → Opp %</td>
+        <td class="val-pct">25%</td>
+        <td class="val-pct">13%</td>
+        <td class="val-pct empty">—</td>
+        <td class="val-pct empty">—</td>
+        <td class="val-total" style="color:#06b6d4">13%</td>
+      </tr>
+      <tr class="divider"><td colspan="6"></td></tr>
+      <tr>
+        <td>$/MQL</td>
+        <td class="val-cpl">$924</td>
+        <td class="val-cpl">$1,438</td>
+        <td class="val-cpl">$0</td>
+        <td class="val-cpl">$648</td>
+        <td class="val-total" style="color:#f59e0b">$1,192</td>
+      </tr>
+      <tr>
+        <td>$/SQL</td>
+        <td class="val-cpl">$1,616</td>
+        <td class="val-cpl">$2,022</td>
+        <td class="val-cpl">$0</td>
+        <td class="val-cpl">$1,166</td>
+        <td class="val-total" style="color:#f59e0b">$1,775</td>
+      </tr>
+      <tr>
+        <td>$/Opp</td>
+        <td class="val-cpl">$6,464</td>
+        <td class="val-cpl">$16,176</td>
+        <td class="val-cpl empty">—</td>
+        <td class="val-cpl empty">—</td>
+        <td class="val-total" style="color:#f59e0b">$13,910</td>
+      </tr>
+
+      <!-- ── SPACER ── -->
+      <tr><td colspan="6" style="height:28px;background:var(--bg);border:none"></td></tr>
+
+      <!-- ── PCE ── -->
+      <tr class="section-header pce">
+        <td colspan="6">PCE</td>
+      </tr>
+      <tr class="sub-header">
+        <th></th>
+        <th>Meta</th>
+        <th>Direct Mail</th>
+        <th>Organic Search</th>
+        <th>Google Paid</th>
+        <th>Total</th>
+      </tr>
+      <tr>
+        <td>Spend</td>
+        <td class="val-spend">$9,559</td>
+        <td class="val-spend">$11,717</td>
+        <td class="val-spend">$0</td>
+        <td class="val-spend">$2,879</td>
+        <td class="val-total">$24,155</td>
+      </tr>
+      <tr>
+        <td>MQLs</td>
+        <td class="val-num">116</td>
+        <td class="val-num">29</td>
+        <td class="val-num">3</td>
+        <td class="val-num">13</td>
+        <td class="val-total">161</td>
+      </tr>
+      <tr>
+        <td>SQLs</td>
+        <td class="val-num">41</td>
+        <td class="val-num">18</td>
+        <td class="val-num">2</td>
+        <td class="val-num">5</td>
+        <td class="val-total">66</td>
+      </tr>
+      <tr>
+        <td>Opportunities</td>
+        <td class="val-num">4</td>
+        <td class="val-num">1</td>
+        <td class="val-num">0</td>
+        <td class="val-num">0</td>
+        <td class="val-total">5</td>
+      </tr>
+      <tr class="divider"><td colspan="6"></td></tr>
+      <tr>
+        <td>MQL → SQL %</td>
+        <td class="val-pct">35%</td>
+        <td class="val-pct">62%</td>
+        <td class="val-pct">67%</td>
+        <td class="val-pct">38%</td>
+        <td class="val-total" style="color:#06b6d4">41%</td>
+      </tr>
+      <tr>
+        <td>SQL → Opp %</td>
+        <td class="val-pct">10%</td>
+        <td class="val-pct">6%</td>
+        <td class="val-pct empty">—</td>
+        <td class="val-pct empty">—</td>
+        <td class="val-total" style="color:#06b6d4">8%</td>
+      </tr>
+      <tr class="divider"><td colspan="6"></td></tr>
+      <tr>
+        <td>$/MQL</td>
+        <td class="val-cpl">$82</td>
+        <td class="val-cpl">$404</td>
+        <td class="val-cpl">$0</td>
+        <td class="val-cpl">$221</td>
+        <td class="val-total" style="color:#f59e0b">$150</td>
+      </tr>
+      <tr>
+        <td>$/SQL</td>
+        <td class="val-cpl">$233</td>
+        <td class="val-cpl">$651</td>
+        <td class="val-cpl">$0</td>
+        <td class="val-cpl">$576</td>
+        <td class="val-total" style="color:#f59e0b">$366</td>
+      </tr>
+      <tr>
+        <td>$/Opp</td>
+        <td class="val-cpl">$2,390</td>
+        <td class="val-cpl">$11,717</td>
+        <td class="val-cpl empty">—</td>
+        <td class="val-cpl empty">—</td>
+        <td class="val-total" style="color:#f59e0b">$4,831</td>
+      </tr>
+    </table>
+  </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════ SUMMARY & RECOMMENDATIONS ══════════════════ -->
+<div class="campaign-panel" id="panel-summary">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+
+    <!-- KEY FINDINGS -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden">
+      <div style="padding:18px 22px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px">
+        <div style="width:28px;height:28px;border-radius:7px;background:rgba(168,85,247,0.15);display:flex;align-items:center;justify-content:center;font-size:14px">🔍</div>
+        <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--text)">Key Findings</div>
+      </div>
+      <div style="padding:20px 22px;display:flex;flex-direction:column;gap:12px">
+
+        <div style="display:flex;gap:12px;align-items:flex-start;padding-bottom:12px;border-bottom:1px solid var(--border)">
+          <div style="width:20px;height:20px;border-radius:50%;background:rgba(16,185,129,0.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px"><div style="width:7px;height:7px;border-radius:50%;background:#10b981"></div></div>
+          <div>
+            <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:3px">PCE is dramatically more cost-efficient than SJCE</div>
+            <div style="font-size:12px;color:var(--muted);line-height:1.6">PCE generated 161 MQLs at a $150 blended CPL vs. SJCE's 70 MQLs at $1,192. PCE is delivering 8x more leads per dollar spent. The gap is largely structural — SJCE's budget is dominated by Direct Mail.</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;align-items:flex-start;padding-bottom:12px;border-bottom:1px solid var(--border)">
+          <div style="width:20px;height:20px;border-radius:50%;background:rgba(59,130,246,0.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px"><div style="width:7px;height:7px;border-radius:50%;background:#3b82f6"></div></div>
+          <div>
+            <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:3px">Meta performance varies wildly by campaign</div>
+            <div style="font-size:12px;color:var(--muted);line-height:1.6">Meta generated 130 MQLs at $173/MQL blended. But PCE Meta is $82/MQL while SJCE Meta sits at $924/MQL — a 10x difference. Creative and audience targeting likely needs a significant rework for SJCE.</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;align-items:flex-start;padding-bottom:12px;border-bottom:1px solid var(--border)">
+          <div style="width:20px;height:20px;border-radius:50%;background:rgba(245,158,11,0.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px"><div style="width:7px;height:7px;border-radius:50%;background:#f59e0b"></div></div>
+          <div>
+            <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:3px">Direct Mail has high CPL but best-in-class lead quality</div>
+            <div style="font-size:12px;color:var(--muted);line-height:1.6">Despite $1,033/MQL blended CPL, DM converts MQLs to SQLs at 68% — far above Meta's 38%. The $76K spend is 71% of total budget but only 32% of MQLs. ROI depends on downstream close rates.</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;align-items:flex-start;padding-bottom:12px;border-bottom:1px solid var(--border)">
+          <div style="width:20px;height:20px;border-radius:50%;background:rgba(244,63,94,0.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px"><div style="width:7px;height:7px;border-radius:50%;background:#f43f5e"></div></div>
+          <div>
+            <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:3px">Opportunity conversion is low across the board</div>
+            <div style="font-size:12px;color:var(--muted);line-height:1.6">Only 11 Opps from 113 SQLs — a 10% SQL→Opp rate. No channel produced Opps from Google Paid. This is the biggest funnel drop-off and where the most revenue is being left on the table.</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <div style="width:20px;height:20px;border-radius:50%;background:rgba(6,182,212,0.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px"><div style="width:7px;height:7px;border-radius:50%;background:#06b6d4"></div></div>
+          <div>
+            <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:3px">Organic is small but extremely high-quality</div>
+            <div style="font-size:12px;color:var(--muted);line-height:1.6">Only 5 MQLs at zero cost, but an 80% MQL→SQL conversion rate — the highest of any channel. Organic leads are clearly the most qualified.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RECOMMENDATIONS -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden">
+      <div style="padding:18px 22px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px">
+        <div style="width:28px;height:28px;border-radius:7px;background:rgba(245,158,11,0.15);display:flex;align-items:center;justify-content:center;font-size:14px">⚡</div>
+        <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--text)">Recommendations</div>
+      </div>
+      <div style="padding:20px 22px;display:flex;flex-direction:column;gap:12px">
+
+        <div style="display:flex;gap:12px;align-items:flex-start;padding-bottom:12px;border-bottom:1px solid var(--border)">
+          <div style="background:rgba(244,63,94,0.12);border:1px solid rgba(244,63,94,0.25);border-radius:5px;padding:2px 8px;font-family:'DM Mono',monospace;font-size:9px;color:#f43f5e;font-weight:500;letter-spacing:0.06em;flex-shrink:0;margin-top:2px;white-space:nowrap">HIGH PRIORITY</div>
+          <div>
+            <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:3px">Reallocate SJCE budget from Direct Mail toward Meta and Google</div>
+            <div style="font-size:12px;color:var(--muted);line-height:1.6">SJCE's DM spend ($64.7K) generates leads at $1,438/MQL. Shifting even 30% to Meta or Google — which deliver at $648–$924/MQL for SJCE — could meaningfully reduce blended CPL while maintaining MQL volume.</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;align-items:flex-start;padding-bottom:12px;border-bottom:1px solid var(--border)">
+          <div style="background:rgba(244,63,94,0.12);border:1px solid rgba(244,63,94,0.25);border-radius:5px;padding:2px 8px;font-family:'DM Mono',monospace;font-size:9px;color:#f43f5e;font-weight:500;letter-spacing:0.06em;flex-shrink:0;margin-top:2px;white-space:nowrap">HIGH PRIORITY</div>
+          <div>
+            <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:3px">Audit and rebuild SJCE Meta creative — something is broken</div>
+            <div style="font-size:12px;color:var(--muted);line-height:1.6">A 10x CPL gap vs. PCE Meta almost certainly points to audience targeting or creative issues. Pull SJCE ad sets, review click-through and CPL at the ad level, and test new audience segments based on what's working in PCE.</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;align-items:flex-start;padding-bottom:12px;border-bottom:1px solid var(--border)">
+          <div style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.25);border-radius:5px;padding:2px 8px;font-family:'DM Mono',monospace;font-size:9px;color:#f59e0b;font-weight:500;letter-spacing:0.06em;flex-shrink:0;margin-top:2px;white-space:nowrap">MEDIUM PRIORITY</div>
+          <div>
+            <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:3px">Investigate the SQL→Opportunity drop-off</div>
+            <div style="font-size:12px;color:var(--muted);line-height:1.6">113 SQLs producing only 11 Opps (10%) signals a conversion problem between sales qualification and proposal. Is this follow-up speed, pricing, or lead quality? Critical to understand before scaling spend further.</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;align-items:flex-start;padding-bottom:12px;border-bottom:1px solid var(--border)">
+          <div style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.25);border-radius:5px;padding:2px 8px;font-family:'DM Mono',monospace;font-size:9px;color:#f59e0b;font-weight:500;letter-spacing:0.06em;flex-shrink:0;margin-top:2px;white-space:nowrap">MEDIUM PRIORITY</div>
+          <div>
+            <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:3px">Increase Google Paid budget, especially for PCE</div>
+            <div style="font-size:12px;color:var(--muted);line-height:1.6">PCE Google Paid is $221/MQL with solid SQL conversion (38%) — currently only $2,879 spend, likely budget-constrained. Test adding $3–5K/month and monitor CPL stability. Low-risk way to grow PCE volume.</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <div style="background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.25);border-radius:5px;padding:2px 8px;font-family:'DM Mono',monospace;font-size:9px;color:#3b82f6;font-weight:500;letter-spacing:0.06em;flex-shrink:0;margin-top:2px;white-space:nowrap">LONGER TERM</div>
+          <div>
+            <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:3px">Invest in SEO to scale the organic channel</div>
+            <div style="font-size:12px;color:var(--muted);line-height:1.6">Organic leads convert at 80% MQL→SQL — far above any paid channel. Getting to 20–30 organic MQLs/month would be extremely valuable. Focus on high-intent SGIP and battery storage search terms in SJCE and PCE service areas.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const tabs = document.querySelectorAll('.tab');
+  const tabNames   = ['combined','sjce','pce','summary'];
+  const tabClasses = ['active-combined','active-sjce','active-pce','active-summary'];
+
+  function showTab(name) {
+    document.querySelectorAll('.campaign-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    tabs.forEach((t, i) => {
+      t.className = 'tab';
+      if (tabNames[i] === name) t.classList.add(tabClasses[i]);
+    });
+  }
+</script>
+</body>
+</html>
